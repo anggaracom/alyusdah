@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#0f6b46">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Absensi Guru Al Yusdah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.all.min.js"></script>
+  <style>
+    :root {
+      --g1: #0f6b46;
+      --g2: #12905f;
+      --g3: #10b981;
+      --dark: #0b2a20;
+      --ink: #12261f;
+      --mut: #6a7f77;
+      --line: #e3ece8;
+      --bg: #f1f6f4;
+      --card: #ffffff;
+      --warn: #f59e0b;
+      --bad: #e5484d;
+      --nav-h: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: #dfe9e5;
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    /* Kerangka aplikasi: penuh di HP, tampil seperti ponsel di layar besar */
+    .app {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      box-shadow: 0 0 40px rgba(0, 0, 0, .12);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
+    }
+
+    /* ---------- Header ---------- */
+    .hero {
+      background: linear-gradient(160deg, var(--g2) 0%, var(--g1) 55%, var(--dark) 130%);
+      color: #fff;
+      padding: calc(env(safe-area-inset-top) + 18px) 20px 74px;
+      border-radius: 0 0 32px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .07);
+    }
+
+    .hero::before {
+      width: 220px;
+      height: 220px;
+      right: -70px;
+      top: -80px;
+    }
+
+    .hero::after {
+      width: 140px;
+      height: 140px;
+      left: -50px;
+      bottom: -60px;
+    }
+
+    .hero-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .18);
+      border: 2px solid rgba(255, 255, 255, .45);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      flex: none;
+    }
+
+    .hello {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hello small {
+      display: block;
+      opacity: .8;
+      font-size: .75rem;
+      font-weight: 500;
+    }
+
+    .hello b {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      border: 0;
+      background: rgba(255, 255, 255, .15);
+      color: #fff;
+      font-size: 1.1rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(.94);
+    }
+
+    .clock-box {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .clock {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date {
+      margin-top: 6px;
+      font-size: .84rem;
+      opacity: .85;
+      font-weight: 500;
+    }
+
+    /* ---------- Konten ---------- */
+    .page {
+      display: none;
+      padding: 0 16px;
+      animation: fade .25s ease;
+    }
+
+    .page.on {
+      display: block;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(18, 38, 32, .07);
+      margin-bottom: 14px;
+    }
+
+    .pull {
+      margin-top: -52px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .ttl {
+      font-weight: 700;
+      font-size: .95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 2px 12px;
+    }
+
+    .ttl i {
+      color: var(--g3);
+    }
+
+    /* Jadwal hari ini */
+    .shift {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .shift .cell {
+      flex: 1;
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .shift .cell small {
+      color: var(--mut);
+      font-size: .7rem;
+      font-weight: 600;
+      display: block;
+    }
+
+    .shift .cell b {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shift .cell.done b {
+      color: var(--g2);
+    }
+
+    .banner {
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: .82rem;
+      font-weight: 600;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-top: 12px;
+    }
+
+    .banner.warn {
+      background: #fff6e0;
+      color: #8a5a00;
+    }
+
+    .banner.ok {
+      background: #e6f8ef;
+      color: #0b6b43;
+    }
+
+    .banner.info {
+      background: #e8f1ff;
+      color: #1f4fa3;
+    }
+
+    .banner i {
+      margin-top: 1px;
+    }
+
+    /* Kamera */
+    .cam-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin: 4px auto 10px;
+    }
+
+    .cam-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      transform: scaleX(-1);
+      background: #0f241e;
+      border: 4px solid #fff;
+      box-shadow: 0 0 0 3px var(--g3), 0 10px 26px rgba(16, 185, 129, .28);
+    }
+
+    .cam-wrap .off {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      display: none;
+      place-items: center;
+      background: #0f241e;
+      color: #9fb7ae;
+      font-size: 2.2rem;
+    }
+
+    .cam-wrap.noc .off {
+      display: grid;
+    }
+
+    .cam-wrap.noc video {
+      visibility: hidden;
+    }
+
+    .cam-msg {
+      text-align: center;
+      font-size: .75rem;
+      color: var(--mut);
+      min-height: 18px;
+    }
+
+    /* Lokasi */
+    .loc {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+
+    .loc .dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      background: #e3ece8;
+      color: var(--mut);
+      flex: none;
+    }
+
+    .loc.ok .dot {
+      background: #d6f5e6;
+      color: #0b8a57;
+    }
+
+    .loc.bad .dot {
+      background: #fde4e5;
+      color: var(--bad);
+    }
+
+    .loc .tx {
+      flex: 1;
+      min-width: 0;
+      font-size: .8rem;
+      line-height: 1.3;
+    }
+
+    .loc .tx b {
+      display: block;
+      font-weight: 700;
+    }
+
+    .loc .tx span {
+      color: var(--mut);
+      font-size: .72rem;
+    }
+
+    .loc .rf {
+      background: none;
+      border: 0;
+      color: var(--g2);
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    .spin {
+      animation: sp 1s linear infinite;
+    }
+
+    @keyframes sp {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Tombol aksi utama */
+    .act {
+      width: 100%;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 18px;
+      min-height: 58px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(90deg, #12b97f, #0e8f60);
+      box-shadow: 0 10px 22px rgba(16, 185, 129, .35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform .1s;
+    }
+
+    .act:active:not(:disabled) {
+      transform: scale(.98);
+    }
+
+    .act.out {
+      background: linear-gradient(90deg, #f59e0b, #e0780a);
+      box-shadow: 0 10px 22px rgba(245, 158, 11, .35);
+    }
+
+    .act:disabled {
+      background: #d5e0db;
+      color: #7d918a;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .act.done {
+      background: #e6f8ef;
+      color: #0b6b43;
+    }
+
+    .act small {
+      display: block;
+      font-size: .72rem;
+      font-weight: 600;
+      opacity: .85;
+    }
+
+    /* Ringkasan */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(18, 38, 32, .05);
+    }
+
+    .stat b {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .stat span {
+      font-size: .7rem;
+      color: var(--mut);
+      font-weight: 600;
+    }
+
+    /* Daftar */
+    .row-i {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .row-i:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .row-i:first-child {
+      padding-top: 0;
+    }
+
+    .row-i .ic {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: #e3f6ec;
+      color: #0b8a57;
+      font-size: 1.1rem;
+      flex: none;
+    }
+
+    .row-i .ic.w {
+      background: #fff1d6;
+      color: #c47a00;
+    }
+
+    .row-i .ic.m {
+      background: var(--bg);
+      color: var(--mut);
+    }
+
+    .row-i .mid {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-i .mid b {
+      display: block;
+      font-size: .88rem;
+      font-weight: 700;
+    }
+
+    .row-i .mid span {
+      font-size: .76rem;
+      color: var(--mut);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill {
+      font-size: .7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e3f6ec;
+      color: #0b7a4d;
+      white-space: nowrap;
+    }
+
+    .pill.w {
+      background: #fff1d6;
+      color: #a86500;
+    }
+
+    .pill.t {
+      background: #e3ece8;
+      color: var(--ink);
+    }
+
+    .today-row {
+      background: #f0faf5;
+      margin: 0 -8px;
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+      border-radius: 14px;
+      border-bottom: 0 !important;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--mut);
+      font-size: .84rem;
+      padding: 22px 8px;
+    }
+
+    .empty i {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 6px;
+      opacity: .6;
+    }
+
+    /* Akun */
+    .prof {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    .prof .avatar {
+      width: 74px;
+      height: 74px;
+      font-size: 1.8rem;
+      margin: 0 auto 10px;
+      background: linear-gradient(135deg, var(--g3), var(--g1));
+      border-color: #fff;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, .3);
+    }
+
+    .prof b {
+      font-size: 1.1rem;
+    }
+
+    .prof span {
+      display: block;
+      color: var(--mut);
+      font-size: .8rem;
+      margin-top: 2px;
+    }
+
+    .fld {
+      margin-bottom: 10px;
+    }
+
+    .fld label {
+      font-size: .74rem;
+      font-weight: 700;
+      color: var(--mut);
+      display: block;
+      margin: 0 0 4px 2px;
+    }
+
+    .fld input {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: .92rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .fld input:focus {
+      border-color: var(--g3);
+      background: #fff;
+    }
+
+    .btn2 {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      min-height: 48px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: .92rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--g1);
+    }
+
+    .btn2.red {
+      background: #fdecec;
+      color: var(--bad);
+      margin-top: 4px;
+    }
+
+    .btn2:disabled {
+      opacity: .6;
+    }
+
+    /* Navigasi bawah */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -8px 24px rgba(18, 38, 32, .07);
+      display: flex;
+      z-index: 50;
+    }
+
+    .tabbar button {
+      flex: 1;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      color: #8da099;
+      font-size: .68rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .tabbar button i {
+      font-size: 1.35rem;
+      line-height: 1;
+      transition: transform .15s;
+    }
+
+    .tabbar button.on {
+      color: var(--g1);
+    }
+
+    .tabbar button.on i {
+      transform: translateY(-2px);
+    }
+
+    .tabbar button.on::after {
+      content: "";
+      width: 18px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--g3);
+      margin-top: 1px;
+    }
+
+    .swal2-popup {
+      font-family: inherit !important;
+      border-radius: 22px !important;
+    }
+
+    .swal2-styled.swal2-confirm {
+      background: var(--g1) !important;
+      border-radius: 12px !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="avatar" id="av">G</div>
+        <div class="hello"><small>Selamat datang,</small><b id="nm"></b></div>
+        <button class="icon-btn" onclick="reloadAll()" aria-label="Muat ulang"><i class="bi bi-arrow-clockwise"></i></button>
+      </div>
+      <div class="clock-box">
+        <div class="clock" id="clk">--:--:--</div>
+        <div class="date" id="tgl">&nbsp;</div>
+      </div>
+    </header>
+
+    <!-- BERANDA -->
+    <section class="page on" id="p-home">
+      <div class="card pull">
+        <div class="shift">
+          <div class="cell" id="cIn"><small>Masuk</small><b id="sIn">--:--</b></div>
+          <div class="cell" id="cOut"><small>Pulang</small><b id="sOut">--:--</b></div>
+        </div>
+        <div id="jdw"></div>
+      </div>
+
+      <div class="card">
+        <div class="cam-wrap" id="camw">
+          <video id="vid" autoplay playsinline muted></video>
+          <div class="off"><i class="bi bi-camera-video-off"></i></div>
+        </div>
+        <div class="cam-msg" id="cmsg">Mengaktifkan kamera...</div>
+
+        <div class="loc" id="loc">
+          <div class="dot"><i class="bi bi-geo-alt"></i></div>
+          <div class="tx"><b id="locT">Mengambil lokasi...</b><span id="locS">Pastikan GPS aktif</span></div>
+          <button class="rf" onclick="getLoc()" aria-label="Perbarui lokasi"><i class="bi bi-arrow-repeat" id="rfi"></i></button>
+        </div>
+
+        <button class="act" id="act" disabled>Memuat...</button>
+      </div>
+    </section>
+
+    <!-- JADWAL -->
+    <section class="page" id="p-jadwal">
+      <div class="card pull">
+        <div class="ttl"><i class="bi bi-calendar-week"></i> Jadwal Mengajar Saya</div>
+        <div id="jsaya"></div>
+      </div>
+    </section>
+
+    <!-- RIWAYAT -->
+    <section class="page" id="p-riwayat">
+      <div class="card pull" style="padding:14px 10px">
+        <div class="stats" style="margin:0">
+          <div class="stat"><b id="stH">0</b><span>Hadir</span></div>
+          <div class="stat"><b id="stT" style="color:#c47a00">0</b><span>Terlambat</span></div>
+          <div class="stat"><b id="stA">0</b><span>Total absen</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ttl"><i class="bi bi-journal-check"></i> Riwayat Absensi</div>
+        <div id="tb"></div>
+      </div>
+    </section>
+
+    <!-- AKUN -->
+    <section class="page" id="p-akun">
+      <div class="card pull">
+        <div class="prof">
+          <div class="avatar" id="av2">G</div>
+          <b id="nm2"></b>
+          <span>Guru &middot; Al Yusdah</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ttl"><i class="bi bi-shield-lock"></i> Ganti Password</div>
+        <div class="fld"><label>Password lama</label><input type="password" id="pwL" autocomplete="current-password"></div>
+        <div class="fld"><label>Password baru (min. 8 karakter)</label><input type="password" id="pwB" autocomplete="new-password"></div>
+        <button class="btn2" id="pwBtn">Simpan Password</button>
+      </div>
+      <button class="btn2 red" onclick="logout()"><i class="bi bi-box-arrow-right me-1"></i> Keluar</button>
+    </section>
+
+    <!-- Tab bar -->
+    <nav class="tabbar">
+      <button class="on" data-t="home"><i class="bi bi-house-door-fill"></i>Beranda</button>
+      <button data-t="jadwal"><i class="bi bi-calendar-week-fill"></i>Jadwal</button>
+      <button data-t="riwayat"><i class="bi bi-clock-history"></i>Riwayat</button>
+      <button data-t="akun"><i class="bi bi-person-fill"></i>Akun</button>
+    </nav>
+  </div>
+
+  <script src="../config/app.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script>
+    const BASE = '../';
+    guard('guru');
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const HARI_SINGKAT = { Senin: 'Sen', Selasa: 'Sel', Rabu: 'Rab', Kamis: 'Kam', Jumat: 'Jum', Sabtu: 'Sab', Minggu: 'Min' };
+
+    $('nm').textContent = $('nm2').textContent = S.nama || 'Guru';
+    $('av').textContent = $('av2').textContent = (S.nama || 'G').trim().charAt(0).toUpperCase();
+
+    let pos = null, cfg = null, st = null, jd = null, cam = false, busy = false, locBusy = false, H = null;
+    let sec0 = null, perf0 = 0; // jam server (detik sejak 00:00 WIB) + waktu lokal saat sinkron
+
+    const toSec = t => { const a = String(t || '0:0:0').split(':'); return (+a[0] || 0) * 3600 + (+a[1] || 0) * 60 + (+a[2] || 0); };
+    const hhmm = t => String(t || '').slice(0, 5);
+    // Detik sejak tengah malam menurut WAKTU SERVER (bukan jam HP), jadi jam HP diubah pun tidak berpengaruh
+    const nowSec = () => sec0 === null ? null : Math.floor(sec0 + (performance.now() - perf0) / 1000) % 86400;
+    const pad = n => String(n).padStart(2, '0');
+    const fmtDur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h > 0 ? `${h} jam ${m} menit` : m > 0 ? `${m} menit ${pad(s % 60)} dtk` : `${s} detik`; };
+    const dist = (a, b, c, d) => {
+      const r = x => x * Math.PI / 180, k = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
+      return 12742000 * Math.asin(Math.sqrt(k));
+    };
+    const tglID = s => { const p = String(s).split('-'); return p.length === 3 ? `${+p[2]} ${BULAN[+p[1] - 1].slice(0, 3)} ${p[0]}` : s; };
+
+    // ---------- Tab ----------
+    document.querySelectorAll('.tabbar button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.tabbar button').forEach(x => x.classList.toggle('on', x === b));
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.t));
+      scrollTo({ top: 0 });
+    });
+
+    // ---------- Jam berjalan ----------
+    function tick() {
+      const s = nowSec();
+      if (s !== null) $('clk').textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`;
+      btns();
+    }
+    setInterval(tick, 1000);
+
+    // ---------- Data ----------
+    async function load() {
+      const h = await api('myHistory');
+      H = h; jd = h.jadwal;
+      sec0 = toSec(h.now); perf0 = performance.now();
+      const d = new Date(h.today + 'T00:00:00');
+      $('tgl').textContent = `${h.hari}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
+
+      $('jsaya').innerHTML = h.semua.length
+        ? h.semua.map(x => `<div class="row-i ${x.hari === h.hari ? 'today-row' : ''}"><div class="ic ${x.hari === h.hari ? '' : 'm'}"><i class="bi bi-calendar-event"></i></div><div class="mid"><b>${esc(x.hari)}</b><span>${x.hari === h.hari ? 'Hari ini' : 'Jadwal mingguan'}</span></div><span class="pill ${x.hari === h.hari ? '' : 't'}">${esc(x.jam_masuk)} - ${esc(x.jam_pulang)}</span></div>`).join('')
+        : '<div class="empty"><i class="bi bi-calendar-x"></i>Belum ada jadwal. Hubungi admin.</div>';
+
+      const rows = h.rows;
+      $('stH').textContent = rows.filter(r => r.status_absensi === 'Hadir').length;
+      $('stT').textContent = rows.filter(r => r.status_absensi === 'Terlambat').length;
+      $('stA').textContent = rows.length;
+      $('tb').innerHTML = rows.length ? rows.slice(0, 60).map(r => {
+        const tl = r.status_absensi === 'Terlambat';
+        return `<div class="row-i"><div class="ic ${tl ? 'w' : ''}"><i class="bi ${tl ? 'bi-alarm' : 'bi-check2-circle'}"></i></div><div class="mid"><b>${tglID(r.tanggal)}</b><span>Masuk ${hhmm(r.jam_masuk)} &middot; Pulang ${r.jam_pulang ? hhmm(r.jam_pulang) : '-'}</span></div><span class="pill ${tl ? 'w' : ''}">${esc(r.status_absensi)}</span></div>`;
+      }).join('') : '<div class="empty"><i class="bi bi-inbox"></i>Belum ada data absensi</div>';
+
+      st = rows.find(r => r.tanggal === h.today) || null;
+      renderHome();
+    }
+
+    function renderHome() {
+      const sdhMasuk = !!st, sdhPulang = !!(st && st.jam_pulang);
+      $('sIn').textContent = sdhMasuk ? hhmm(st.jam_masuk) : (jd ? hhmm(jd.jam_masuk) : '--:--');
+      $('sOut').textContent = sdhPulang ? hhmm(st.jam_pulang) : (jd ? hhmm(jd.jam_pulang) : '--:--');
+      $('cIn').classList.toggle('done', sdhMasuk);
+      $('cOut').classList.toggle('done', sdhPulang);
+      $('cIn').firstChild.textContent = sdhMasuk ? 'Masuk (sudah)' : 'Jadwal masuk';
+      $('cOut').firstChild.textContent = sdhPulang ? 'Pulang (sudah)' : 'Jadwal pulang';
+
+      let b = '';
+      if (!jd) b = `<div class="banner warn"><i class="bi bi-info-circle-fill"></i><span>Tidak ada jadwal hari ini (${esc(H.hari)}). Absen tidak bisa dilakukan.</span></div>`;
+      else if (sdhMasuk) b = `<div class="banner ${st.status_absensi === 'Terlambat' ? 'warn' : 'ok'}"><i class="bi bi-check-circle-fill"></i><span>Absen masuk pukul <b>${hhmm(st.jam_masuk)}</b> (${esc(st.status_absensi)})${sdhPulang ? ' &middot; pulang pukul <b>' + hhmm(st.jam_pulang) + '</b>' : ''}</span></div>`;
+      $('jdw').innerHTML = b;
+      btns();
+    }
+
+    // Satu tombol aksi: Masuk -> (terkunci sampai jam pulang) -> Pulang -> Selesai
+    function btns() {
+      const a = $('act');
+      if (!H) return;
+      const sdhMasuk = !!st, sdhPulang = !!(st && st.jam_pulang), s = nowSec();
+      const siap = pos && pos.ok && cam && !busy;
+      a.className = 'act';
+      if (!jd) { a.disabled = true; a.innerHTML = '<i class="bi bi-calendar-x"></i> Tidak ada jadwal hari ini'; return; }
+      if (sdhPulang) { a.disabled = true; a.classList.add('done'); a.innerHTML = '<i class="bi bi-check-circle-fill"></i> Absensi hari ini selesai'; return; }
+      if (!sdhMasuk) {
+        a.disabled = !siap;
+        a.innerHTML = '<i class="bi bi-box-arrow-in-right"></i><span>Absen Masuk' + (siap ? '' : '<small>' + hint() + '</small>') + '</span>';
+        return;
+      }
+      a.classList.add('out');
+      const sisa = toSec(jd.jam_pulang) - (s === null ? 0 : s);
+      if (sisa > 0) {
+        a.disabled = true;
+        a.innerHTML = `<i class="bi bi-lock-fill"></i><span>Pulang pukul ${hhmm(jd.jam_pulang)}<small>Tersedia ${fmtDur(sisa)} lagi</small></span>`;
+      } else {
+        a.disabled = !siap;
+        a.innerHTML = '<i class="bi bi-box-arrow-right"></i><span>Absen Pulang' + (siap ? '' : '<small>' + hint() + '</small>') + '</span>';
+      }
+    }
+    const hint = () => busy ? 'Memproses...' : !cam ? 'Menunggu kamera' : !pos ? 'Menunggu lokasi' : !pos.ok ? 'Di luar radius sekolah' : '';
+
+    // ---------- Kamera ----------
+    function foto() {
+      const w = 480, h = Math.round(w * vid.videoHeight / vid.videoWidth), c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.translate(w, 0); x.scale(-1, 1); x.drawImage(vid, 0, 0, w, h); x.setTransform(1, 0, 0, 1, 0, 0);
+      x.fillStyle = 'rgba(0,0,0,.55)';
+      x.fillRect(0, h - 24, w, 24);
+      x.fillStyle = '#fff';
+      x.font = '13px sans-serif';
+      x.fillText(S.nama + ' | ' + new Date().toLocaleString('id-ID'), 6, h - 8);
+      return c.toDataURL('image/jpeg', 0.6).split(',')[1];
+    }
+    function noCam(msg) { $('camw').classList.add('noc'); $('cmsg').textContent = msg; }
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+        .then(s => {
+          vid.srcObject = s;
+          vid.onloadedmetadata = () => { cam = true; $('cmsg').textContent = 'Kamera siap. Wajah harus terlihat jelas saat absen.'; btns(); };
+        })
+        .catch(() => noCam('Izin kamera ditolak. Aktifkan kamera untuk bisa absen.'));
+    } else noCam('Kamera tidak tersedia (gunakan HTTPS dan browser terbaru).');
+
+    // ---------- Lokasi ----------
+    function setLoc(cls, ic, t, s) {
+      $('loc').className = 'loc ' + cls;
+      $('loc').querySelector('.dot i').className = 'bi ' + ic;
+      $('locT').textContent = t; $('locS').textContent = s;
+    }
+    function getLoc() {
+      if (locBusy || !cfg) return;
+      if (!navigator.geolocation) return setLoc('bad', 'bi-geo-alt', 'GPS tidak didukung', 'Gunakan browser lain');
+      locBusy = true; $('rfi').classList.add('spin');
+      setLoc('', 'bi-geo-alt', 'Mengambil lokasi...', 'Pastikan GPS aktif');
+      navigator.geolocation.getCurrentPosition(p => {
+        locBusy = false; $('rfi').classList.remove('spin');
+        const lat = p.coords.latitude, lng = p.coords.longitude, d = dist(lat, lng, +cfg.latitude_sekolah, +cfg.longitude_sekolah), ok = d <= +cfg.radius_absensi;
+        pos = { lat, lng, ok };
+        if (ok) setLoc('ok', 'bi-geo-alt-fill', 'Dalam radius sekolah', `${Math.round(d)} m dari sekolah (maks. ${cfg.radius_absensi} m)`);
+        else setLoc('bad', 'bi-exclamation-triangle-fill', 'Di luar radius sekolah', `${Math.round(d)} m dari sekolah (maks. ${cfg.radius_absensi} m)`);
+        btns();
+      }, () => {
+        locBusy = false; $('rfi').classList.remove('spin'); pos = null;
+        setLoc('bad', 'bi-geo-alt-fill', 'Lokasi tidak tersedia', 'Aktifkan GPS & izinkan lokasi, lalu tekan ulang');
+        btns();
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+    }
+
+    // ---------- Kirim absen ----------
+    async function go(a) {
+      if (busy || (a === 'checkin' && st) || (a === 'checkout' && (!st || st.jam_pulang))) return;
+      busy = true; btns();
+      Swal.fire({ title: 'Mengirim absensi...', text: 'Mohon tunggu, jangan tutup halaman.', allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false, didOpen: () => Swal.showLoading() });
+      try {
+        const d = await api(a, { lat: pos.lat, lng: pos.lng, foto: foto() });
+        busy = false;
+        await load().catch(() => { });
+        Swal.fire({
+          icon: 'success', title: a === 'checkin' ? 'Absen Masuk Berhasil' : 'Absen Pulang Berhasil',
+          html: `${d.status ? '<b>' + esc(d.status) + '</b> &middot; ' : ''}pukul <b>${hhmm(d.jam)}</b>` + (d.wa ? '<br><small style="color:#6a7f77">Bukti terkirim ke WhatsApp admin</small>' : ''),
+          confirmButtonText: 'OK'
+        });
+      } catch (e) {
+        busy = false;
+        if (/sudah absen/i.test(e.message)) await load().catch(() => { });
+        btns(); fail(e);
+      }
+    }
+    $('act').onclick = () => go(st ? 'checkout' : 'checkin');
+
+    // ---------- Ganti password ----------
+    $('pwBtn').onclick = async () => {
+      const lama = $('pwL').value, baru = $('pwB').value;
+      if (!lama || baru.length < 8) return fail(new Error('Isi password lama dan password baru (minimal 8 karakter)'));
+      $('pwBtn').disabled = true;
+      try { await api('changePassword', { lama, baru }); $('pwL').value = $('pwB').value = ''; Swal.fire('Berhasil', 'Password berhasil diganti', 'success'); }
+      catch (e) { fail(e); }
+      $('pwBtn').disabled = false;
+    };
+
+    async function reloadAll() { try { await load(); getLoc(); } catch (e) { fail(e); } }
+
+    (async () => {
+      try { cfg = await api('settings'); await load(); } catch (e) { return fail(e); }
+      getLoc();
+      setInterval(() => load().catch(() => { }), 5 * 60 * 1000); // sinkron ulang jam server
+    })();
+  </script>
+</body>
+
+</html>
